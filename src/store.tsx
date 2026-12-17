@@ -53,6 +53,10 @@ export type State = {
   openTripId: string | null;
   /** Friends whose planned trips the map is showing (none by default; not saved). */
   mapFriends: string[];
+  /** Shade the map with the places you've been. */
+  mapMine: boolean;
+  /** Open this place's review form as soon as its panel shows (from the "How was it?" nudge). */
+  rateNow: string | null;
 };
 
 const SEASONS = new Set<Season>(["spring", "summer", "fall", "winter", "weekend"]);
@@ -86,6 +90,8 @@ function defaultState(): State {
     abroadIso: null,
     abroadProgramId: null,
     mapFriends: [],
+    mapMine: false,
+    rateNow: null,
   };
 }
 
@@ -182,7 +188,7 @@ function loadStored(): State {
       bucket: Array.isArray(data.bucket)
         ? data.bucket.filter((b): b is BucketItem => Boolean(b && typeof b.targetId === "string" && (b.kind === "place" || b.kind === "program")))
         : [],
-      profileTab: data.profileTab && ["history", "bucket", "reviews", "settings", "moderation"].includes(data.profileTab) ? data.profileTab : "history",
+      profileTab: data.profileTab && ["travels", "history", "bucket", "reviews", "settings", "moderation"].includes(data.profileTab) ? data.profileTab : "travels",
       abroadIso: null,
       abroadProgramId: typeof data.abroadProgramId === "string" ? data.abroadProgramId : null,
       openTripId: typeof data.openTripId === "string" ? data.openTripId : null,
@@ -214,6 +220,9 @@ export type Action =
   | { type: "patchAbroadFilters"; patch: Partial<AbroadFilters> }
   | { type: "route"; route: Route }
   | { type: "toggleBucket"; kind: BucketItem["kind"]; targetId: string; label?: string }
+  | { type: "mergeBucket"; items: { kind: BucketItem["kind"]; targetId: string; addedAt: string }[] }
+  | { type: "toggleMapMine" }
+  | { type: "rateNow"; id: string | null }
   | { type: "setBucketDone"; id: string; done: boolean }
   | { type: "openProfile"; tab: ProfileTab }
   | { type: "mergeTrips"; trips: Trip[] }
@@ -286,6 +295,17 @@ function reducer(state: State, action: Action): State {
       const item: BucketItem = { id: `b-${action.kind}-${action.targetId}`, kind: action.kind, targetId: action.targetId, addedAt: new Date().toISOString(), done: false };
       return { ...state, bucket: [item, ...state.bucket], toast: `${action.label ?? "Added"} added to your bucket list` };
     }
+    case "mergeBucket": {
+      const have = new Set(state.bucket.map((b) => `${b.kind}:${b.targetId}`));
+      const add = action.items
+        .filter((i) => !have.has(`${i.kind}:${i.targetId}`))
+        .map((i): BucketItem => ({ id: `b-${i.kind}-${i.targetId}`, kind: i.kind, targetId: i.targetId, addedAt: i.addedAt, done: false }));
+      return add.length ? { ...state, bucket: [...state.bucket, ...add] } : state;
+    }
+    case "toggleMapMine":
+      return { ...state, mapMine: !state.mapMine };
+    case "rateNow":
+      return { ...state, rateNow: action.id };
     case "setBucketDone":
       return { ...state, bucket: state.bucket.map((b) => (b.id === action.id ? { ...b, done: action.done } : b)) };
     case "openTrip":
@@ -342,7 +362,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state.theme]);
 
   useEffect(() => {
-    const { toast: _toast, emptyGeo: _empty, homeTick: _home, abroadIso: _abroad, mapFriends: _friends, ...persist } = state;
+    const { toast: _toast, emptyGeo: _empty, homeTick: _home, abroadIso: _abroad, mapFriends: _friends, mapMine: _mine, rateNow: _rate, ...persist } = state;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(persist));
   }, [state]);
 

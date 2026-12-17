@@ -13,3 +13,5 @@
 @media (prefers-reduced-motion: reduce) {
   .confetti { display: none; }
 }
+.break-plan { flex: none; height: 26px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 6px; background: transparent; color: #fff; font-weight: 600; font-size: 12px; cursor: pointer; }
+.break-plan:hover { background: rgba(255, 255, 255, 0.15); }

@@ -1,7 +1,14 @@
 // Small things for fun: The Game countdown, and "Boola boola" confetti (click the logo five times).
 
 import { useEffect, useState } from "react";
+import { PLACES } from "../data";
+import { planCount, seasonYear, usePlans } from "../live/plans";
+import { parseISODate } from "../logic";
+import type { Season } from "../types";
+import { YALE_RECESSES } from "../yaleCalendar";
 import "./fun.css";
+
+const BREAK_KEY = "triptable-break-banner-hidden";
 
 // The 142nd playing of The Game: Yale vs. Harvard, Saturday Nov 21, 2026, 3:30 p.m. ET, Fenway Park.
 const KICKOFF = Date.parse("2026-11-21T15:30:00-05:00");
@@ -98,6 +105,60 @@ export function Confetti({ burst }: { burst: number }) {
           }}
         />
       ))}
+    </div>
+  );
+}
+
+/** "Winter recess starts in 6 days · 12 Yalies have plans · Most popular: Paris, Tokyo." */
+export function BreakBanner({ onPlan }: { onPlan: (season: Season) => void }) {
+  usePlans();
+  const [hidden, setHidden] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(BREAK_KEY) ?? "[]");
+    } catch {
+      return [];
+    }
+  });
+  const today = new Date().toISOString().slice(0, 10);
+  const next = YALE_RECESSES.filter((r) => r.leave > today).sort((a, b) => a.leave.localeCompare(b.leave))[0];
+  if (!next || hidden.includes(next.id) || Date.now() < OVER) return null;
+  const days = Math.round((parseISODate(next.leave) - parseISODate(today)) / 86_400_000);
+  if (days > 60) return null;
+  const year = seasonYear(next.season);
+  const counts = PLACES.map((p) => [p, planCount(p.id, next.season, year)] as const).filter(([, n]) => n > 0);
+  const total = counts.reduce((sum, [, n]) => sum + n, 0);
+  const top = counts
+    .filter(([p]) => p.kind === "spot")
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([p]) => p.name);
+  return (
+    <div className="game-banner break-banner" role="status">
+      <span className="game-badge">{days <= 1 ? "TOMORROW" : `${days} DAYS`}</span>
+      <span>
+        {next.label} starts {days <= 1 ? "tomorrow" : `in ${days} days`}.{" "}
+        {total ? `${total.toLocaleString("en-US")} ${total === 1 ? "Yalie has" : "Yalies have"} plans` : "Nobody has saved plans yet"}
+        {top.length ? `. Most popular: ${top.join(", ")}.` : ". Be the first."}
+      </span>
+      <button type="button" className="break-plan" onClick={() => onPlan(next.season)}>
+        Plan yours
+      </button>
+      <button
+        type="button"
+        className="game-close"
+        aria-label={`Hide the ${next.label} countdown`}
+        onClick={() => {
+          const list = [...hidden, next.id];
+          setHidden(list);
+          try {
+            localStorage.setItem(BREAK_KEY, JSON.stringify(list));
+          } catch {
+            /* storage blocked */
+          }
+        }}
+      >
+        ×
+      </button>
     </div>
   );
 }

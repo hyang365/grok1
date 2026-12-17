@@ -141,4 +141,4 @@ export type BucketItem = {
   done: boolean;
 };
 
-export type ProfileTab = "history" | "bucket" | "reviews" | "settings" | "moderation";
+export type ProfileTab = "travels" | "history" | "bucket" | "reviews" | "settings" | "moderation";

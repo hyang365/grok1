@@ -37,6 +37,9 @@ function reviewCount(id: string): number {
 }
 import { seasonYear, useOverlap, usePlans } from "./live/plans";
 import { BucketButton } from "./profile/ProfileMenu";
+import { BeenThereButton, FriendsHere } from "./engage/BeenThere";
+import { RateNudge } from "./engage/RateNudge";
+import { Polls } from "./engage/Polls";
 import { FIXED_SCORES, HARVARD_ID } from "./fun/harvard";
 import { placeWhere } from "./usStates";
 import { isPast, isUpcoming } from "./profile/trips";
@@ -435,7 +438,11 @@ export function PlacePanel({ place }: { place: Place }) {
           <GuidanceNote iso={place.iso} />
         )}
         <PlanCard place={place} />
-        <BucketButton kind="place" targetId={place.id} label={place.name} />
+        <div className="place-actions">
+          <BeenThereButton placeId={place.id} name={place.name} />
+          <BucketButton kind="place" targetId={place.id} label={place.name} />
+        </div>
+        <FriendsHere kind="place" targetId={place.id} />
         <ul className="tags">
           {place.atlas ? <li className="tag atlas-tag">Micro</li> : null}
           {place.tags.map((tag) => (
@@ -556,6 +563,12 @@ export function PlacePanel({ place }: { place: Place }) {
             prompt="Where you stayed, what it cost, how safe it felt, what you'd tell a friend going next"
             include={place.kind === "country" ? children.filter((c) => !(c.id in FIXED_SCORES)).map((c) => c.id) : []}
             nameOf={(id) => lookupPlace(id)?.name ?? id}
+            autoOpen={state.rateNow === place.id}
+            onAutoOpened={() => dispatch({ type: "rateNow", id: null })}
+            when={(() => {
+              const t = state.trips.filter((x) => x.placeId === place.id && x.end < new Date().toISOString().slice(0, 10)).sort((a, b) => b.end.localeCompare(a.end))[0];
+              return t ? { term: SEASONS.find((x) => x.id === t.season)?.label ?? "", year: Number(t.start.slice(0, 4)) } : undefined;
+            })()}
           />
         ) : null}
         {tab === "stays" ? (
@@ -938,6 +951,7 @@ export function FriendsView() {
             ))}
           </div>
         ) : null}
+        <Polls />
       </section>
       <section className="friend-detail">
         {active ? (
@@ -1039,6 +1053,7 @@ export function ItineraryView() {
             <p>Open a trip to add flights, see when to leave campus, and invite friends.</p>
           </div>
         </header>
+        <RateNudge />
         {upcoming.length === 0 ? (
           <div className="empty-card">
             <p>No upcoming trips yet. Pick a place on the map and press "Plan a trip".</p>

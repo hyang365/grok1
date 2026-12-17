@@ -13,7 +13,7 @@ export type Route = {
   programId?: string | null;
 };
 
-const PROFILE_TABS = new Set<ProfileTab>(["history", "bucket", "reviews", "settings", "moderation"]);
+const PROFILE_TABS = new Set<ProfileTab>(["travels", "history", "bucket", "reviews", "settings", "moderation"]);
 const SEGMENTS: Record<string, ViewName> = {
   "": "map",
   map: "map",
@@ -45,7 +45,7 @@ export function parseRoute(): Route | null {
   if (view === "itinerary") return { view, tripId: q.get("trip") };
   if (view === "profile") {
     const tab = q.get("tab") as ProfileTab | null;
-    return { view, profileTab: tab && PROFILE_TABS.has(tab) ? tab : "history" };
+    return { view, profileTab: tab && PROFILE_TABS.has(tab) ? tab : "travels" };
   }
   return { view };
 }
@@ -74,7 +74,7 @@ export function routeUrl(s: { view: ViewName; mapMode: MapMode; openTripId: stri
       break;
     case "profile":
       segment = "profile";
-      if (s.profileTab !== "history") q.set("tab", s.profileTab);
+      if (s.profileTab !== "travels") q.set("tab", s.profileTab);
       break;
     default:
       segment = s.view;

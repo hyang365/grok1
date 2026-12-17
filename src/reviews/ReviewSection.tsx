@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { keyOf, reviews, reviewsFor, summaryAvg, summaryOf, useReviewStore, type TargetType } from "./store";
 import { useVotes, votes } from "./votes";
 import "./reviews.css";
@@ -66,6 +66,9 @@ export function ReviewSection({
   prompt,
   include = [],
   nameOf,
+  autoOpen = false,
+  onAutoOpened,
+  when,
 }: {
   targetType: TargetType;
   targetId: string;
@@ -75,6 +78,11 @@ export function ReviewSection({
   /** Cities and destinations whose reviews roll up into this one (a country's), each labeled by place. */
   include?: string[];
   nameOf?: (id: string) => string;
+  /** Open the review form right away (from the "How was it?" nudge). */
+  autoOpen?: boolean;
+  onAutoOpened?: () => void;
+  /** Term and year to start the form on (the trip the nudge was about). */
+  when?: { term: string; year: number };
 }) {
   const { reviews: all, session, loading, error, shared, pages } = useReviewStore();
   // Ratings come from the small server-side summary; written reviews load 20 at a time when this opens.
@@ -99,13 +107,22 @@ export function ReviewSection({
   const page = pages.get(include.length ? `${keyOf(targetType, targetId)}+` : keyOf(targetType, targetId));
   const [open, setOpen] = useState(false);
   const [moreBusy, setMoreBusy] = useState(false);
+  const sectionRef = useRef<HTMLDivElement | null>(null);
+  const [prefill, setPrefill] = useState<{ term: string; year: number } | undefined>(undefined);
+  useEffect(() => {
+    if (!autoOpen) return;
+    setPrefill(when);
+    setOpen(true);
+    onAutoOpened?.();
+    window.setTimeout(() => sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+  }, [autoOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const writtenIds = written.map((r) => r.id).join(",");
   useEffect(() => {
     if (shared && writtenIds) votes.ensure(writtenIds.split(","));
   }, [shared, writtenIds]);
 
   return (
-    <div className="rv">
+    <div className="rv" ref={sectionRef}>
       <div className="rv-scores">
         {keys.map((k) => (
           <div key={k}>
@@ -130,6 +147,7 @@ export function ReviewSection({
             terms={terms}
             prompt={prompt}
             initial={mine}
+            when={prefill}
             onDone={() => setOpen(false)}
           />
         ) : (
@@ -247,6 +265,7 @@ function ReviewForm({
   terms,
   prompt,
   initial,
+  when,
   onDone,
 }: {
   targetType: TargetType;
@@ -255,10 +274,11 @@ function ReviewForm({
   terms: string[];
   prompt: string;
   initial?: { term: string; year: number; ratings: Record<string, number>; body: string; author: string };
+  when?: { term: string; year: number };
   onDone: () => void;
 }) {
-  const [term, setTerm] = useState(initial?.term ?? terms[0]);
-  const [year, setYear] = useState(initial?.year ?? YEARS[0]);
+  const [term, setTerm] = useState(initial?.term ?? (when && terms.includes(when.term) ? when.term : terms[0]));
+  const [year, setYear] = useState(initial?.year ?? (when && YEARS.includes(when.year) ? when.year : YEARS[0]));
   const [ratings, setRatings] = useState<Record<string, number>>(initial?.ratings ?? Object.fromEntries(keys.map((k) => [k, 4])));
   const [body, setBody] = useState(initial?.body ?? "");
   const [error, setError] = useState("");

@@ -814,3 +814,41 @@ details.inside-wrap .inside { margin-bottom: 8px; }
 @media (max-width: 420px) {
   .topbar .budget-btn { padding: 0 6px; }
 }
+/* Place panel: Been there + bucket list, and friends who've been / want to go */
+.place-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-star.been.on { color: #0b7a32; border-color: #9fd9b2; background: #e9f8ee; }
+:root[data-theme="dark"] .pf-star.been.on { color: #8ee2ad; border-color: #2c6b44; background: #123322; }
+.pf-star:disabled { cursor: default; }
+.friends-here { display: flex; flex-direction: column; gap: 3px; margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--color-primary-subdued); font-size: 13px; color: var(--color-text); }
+.rate-nudge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 14px; padding: 14px 16px; border: 1px solid var(--color-primary); border-radius: 12px; background: var(--color-primary-subdued); }
+.rate-nudge > div:first-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 260px; }
+.rate-nudge strong { font-size: 15px; }
+.map-actions .mine-toggle { box-shadow: var(--shadow); font-weight: 600; }
+.map-actions .mine-toggle.on { background: #e9f8ee; color: #0b7a32; border-color: #9fd9b2; }
+:root[data-theme="dark"] .map-actions .mine-toggle.on { background: #123322; color: #8ee2ad; border-color: #2c6b44; }
+.legend-swatch.mine { background: #4fb37b; }
+.legend .legend-off { padding: 0; height: auto; border: 0; background: none; font-size: 12px; margin-top: 4px; }
+/* Friends: destination polls */
+.polls { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 10px; }
+.polls-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.polls-head h3 { margin: 0 0 2px; font-size: 16px; }
+.poll { padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); display: flex; flex-direction: column; gap: 8px; }
+.poll header { display: flex; flex-direction: column; gap: 2px; }
+.poll ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.poll-opt { position: relative; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--color-border-control); border-radius: 8px; background: var(--color-surface); color: var(--color-text); text-align: left; overflow: hidden; cursor: pointer; }
+.poll-opt.on { border-color: var(--color-primary); }
+.poll-bar { position: absolute; inset: 0 auto 0 0; background: var(--color-primary-subdued); transition: width 0.25s; }
+.poll-name, .poll-n { position: relative; }
+.poll-name em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--color-primary); margin-left: 6px; }
+.poll-n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.poll-who { display: block; margin: 2px 0 0 4px; }
+.poll footer { display: flex; gap: 14px; }
+.poll footer .textlink { padding: 0; height: auto; }
+.poll-new { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px dashed var(--color-border-control); border-radius: 12px; }
+.poll-new input { height: 34px; padding: 0 10px; border: 1px solid var(--color-border-control); border-radius: 8px; background: var(--color-surface); color: var(--color-text); width: 100%; }
+.poll-new label { display: flex; flex-direction: column; gap: 3px; }
+.poll-matches { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; }
+.poll-matches button { width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-align: left; cursor: pointer; }
+.poll-matches li:last-child button { border-bottom: 0; }
+.poll-matches button:hover { background: var(--color-surface-hover); }
+.poll-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

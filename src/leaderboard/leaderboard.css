@@ -20,3 +20,15 @@
 .lb-foot { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
 .lb-foot .fine { margin: 0; }
 .lb-foot .textlink { padding: 0; height: auto; }
+.lb-tabs { margin: 6px 0 10px; grid-template-columns: repeat(3, minmax(90px, 1fr)); max-width: 360px; }
+.lb-callout { max-width: 640px; margin: 0 auto 10px; padding: 10px 14px; border-radius: 10px; background: var(--color-primary-subdued); color: var(--color-primary); font-weight: 600; }
+.lb-friend { display: block; padding: 0; }
+.lb-friend-btn { width: 100%; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
+.lb-friend-btn:hover { background: var(--color-surface-hover); }
+.lb-badges { display: flex; gap: 2px; align-items: center; margin-top: 3px; font-size: 15px; }
+.lb-badges small { font-size: 11px; color: var(--color-text-tertiary); margin-left: 4px; }
+.lb-detail { padding: 0 14px 12px 70px; }
+.lb-flags { margin: 0 0 6px; font-size: 20px; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 3px; }
+.lb-places { margin: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.lb-bar { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--color-surface-contrast); overflow: hidden; }
+.lb-bar i { display: block; height: 100%; background: var(--color-primary); border-radius: 3px; }

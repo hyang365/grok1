@@ -54,3 +54,41 @@
 .pf-drop .pf-signin { background: var(--color-primary); color: #fff; border-radius: 8px; margin: 4px 0; justify-content: center; }
 .pf-name { display: grid; gap: 4px; margin-bottom: 8px; font-size: 13px; }
 .pf-name input { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--color-border, #d0d5dd); background: transparent; color: inherit; font: inherit; }
+
+/* Profile → My travels */
+.mt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.mt-stats div { display: flex; flex-direction: column; padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.mt-stats b { font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mt-stats small { font-size: 12px; color: var(--color-text-secondary); }
+.mt-flags { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 0; font-size: 24px; line-height: 1.3; }
+.mt-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 4px; }
+.mt-h { display: flex; align-items: baseline; gap: 8px; margin: 22px 0 8px; font-size: 16px; }
+.mt-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.mt-badges li { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.mt-badges li:not(.earned) { background: transparent; }
+.mt-badges li:not(.earned) .mt-badge-icon { filter: grayscale(1); opacity: 0.45; }
+.mt-badges li:not(.earned) b { color: var(--color-text-secondary); }
+.mt-badge-icon { font-size: 26px; width: 34px; text-align: center; flex: none; }
+.mt-badge-text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.mt-badge-text small { font-size: 11px; color: var(--color-text-tertiary); }
+.mt-progress { display: block; height: 4px; border-radius: 2px; background: var(--color-surface-contrast); overflow: hidden; }
+.mt-progress i { display: block; height: 100%; background: var(--color-primary); }
+.mt-check { margin-top: 6px; }
+.mt-search { width: 100%; max-width: 420px; height: 38px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--color-border-control); border-radius: 10px; background: var(--color-surface); color: var(--color-text); font-size: 14px; }
+.mt-results { list-style: none; margin: 8px 0 0; padding: 0; max-width: 420px; border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; }
+.mt-tick { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-align: left; cursor: pointer; }
+.mt-results li:last-child .mt-tick { border-bottom: 0; }
+.mt-tick:hover:not(:disabled) { background: var(--color-surface-hover); }
+.mt-tick small { color: var(--color-text-tertiary); font-size: 12px; margin-left: 4px; }
+.mt-tick .mt-lock { margin-left: auto; }
+.mt-box { width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--color-border-control); border-radius: 6px; font-weight: 800; font-size: 13px; }
+.mt-tick.on .mt-box { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.mt-mine { margin-top: 12px; }
+.mt-chip { display: inline-flex; align-items: center; border: 1px solid var(--color-border); border-radius: 99px; background: var(--color-surface); overflow: hidden; }
+.mt-chip button { border: 0; background: transparent; color: var(--color-text); height: 28px; font-size: 13px; cursor: pointer; }
+.mt-chip-name { padding: 0 6px 0 11px; }
+.mt-chip-name:only-child { padding-right: 11px; }
+.mt-chip-x { padding: 0 9px 0 4px; color: var(--color-text-tertiary) !important; font-size: 16px !important; }
+.mt-actions button:not(.primary):not(.textlink) { height: 34px; padding: 0 14px; border: 1px solid var(--color-border-control); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font-weight: 600; cursor: pointer; }
+.mt-actions button:not(.primary):not(.textlink):hover:not(:disabled) { background: var(--color-surface-hover); }
+.mt-actions button:disabled { opacity: 0.5; cursor: default; }

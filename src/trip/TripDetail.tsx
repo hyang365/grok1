@@ -27,6 +27,8 @@ import {
 import { invites, sentStatus, useInvites } from "./invites";
 import { useTripNotes } from "./notes";
 import { HARVARD_ID } from "../fun/harvard";
+import { placeLabel, placeWhere } from "../usStates";
+import { shareCard } from "../engage/share";
 import { gcal, useGcal } from "../calendar/gcal";
 import "./trip.css";
 
@@ -128,7 +130,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
       <header className="td-head">
         <div>
           <p className="kicker">
-            {seasonLabel(trip.season)} · {place.region}
+            {seasonLabel(trip.season)} · {placeWhere(place, lookupPlace(place.parentId ?? "")?.name)}
           </p>
           <h2>{place.name}</h2>
           {editingDates ? (
@@ -440,6 +442,22 @@ export function TripDetail({ trip }: { trip: Trip }) {
         <GoogleCalendarButton signedIn={me.signedIn} />
         <button className="textlink" type="button" onClick={() => downloadCalendar(trip)}>
           Download .ics
+        </button>
+        <button
+          className="textlink"
+          type="button"
+          onClick={async () => {
+            const crew = trip.friendNetids.map((id) => friends.find((f) => f.netid === id)?.name.split(" ")[0]).filter(Boolean);
+            const message = await shareCard({
+              kicker: `${seasonLabel(trip.season)} ${trip.start.slice(0, 4)}`,
+              title: placeLabel(place),
+              lines: [formatRange(trip.start, trip.end), crew.length ? `With ${crew.join(", ")}` : "", `${nights} ${nights === 1 ? "night" : "nights"}`].filter(Boolean),
+              file: `trip-${place.id}`,
+            });
+            if (message) dispatch({ type: "toast", message });
+          }}
+        >
+          Share as an image
         </button>
         <button
           className="textlink danger"

@@ -5,6 +5,8 @@ import { matchesQuery, passesAbroad } from "./filters";
 import { ReviewSection } from "../reviews/ReviewSection";
 import { BucketButton } from "../profile/ProfileMenu";
 import { PROGRAM_KEYS, summaryAvg, summaryCount, useReviewStore } from "../reviews/store";
+import { Alumni } from "../engage/Alumni";
+import { FriendsHere } from "../engage/BeenThere";
 import "./abroad.css";
 
 const KINDS: ProgramKind[] = ["yss", "london", "nonyale-summer", "term"];
@@ -109,7 +111,10 @@ function ProgramDetail({ program }: { program: Program }) {
           </button>
           <BucketButton kind="program" targetId={program.id} label={program.name} />
         </div>
+        <FriendsHere kind="program" targetId={program.id} />
       </header>
+
+      <Alumni programId={program.id} programName={program.name} terms={program.terms} />
 
       <h3>Grants you can apply for</h3>
       <ul className="ab-grants">

@@ -10,9 +10,13 @@ import { useFriends, useTripTable } from "../store";
 import type { ProfileTab, Trip } from "../types";
 import { initials } from "./ProfileMenu";
 import { FeedbackDialog, Moderation, useIsAdmin } from "../admin/admin";
-import { countryOf, isPast, seasonFor } from "./trips";
+import { isPast, seasonFor } from "./trips";
+import { MyTravels } from "../engage/MyTravels";
+import { beenTo, useVisits } from "../engage/visits";
+import { travelStats } from "../engage/badges";
 
 const TABS: { id: ProfileTab; label: string }[] = [
+  { id: "travels", label: "My travels" },
   { id: "history", label: "Trip history" },
   { id: "bucket", label: "Bucket list" },
   { id: "reviews", label: "My reviews" },
@@ -23,7 +27,8 @@ export function ProfileView() {
   const { state, dispatch } = useTripTable();
   const { reviews, session, shared } = useReviewStore();
   const past = state.trips.filter(isPast).sort((a, b) => b.start.localeCompare(a.start));
-  const countries = new Set(past.map(countryOf).filter(Boolean));
+  const { places: logged } = useVisits();
+  const been = travelStats(beenTo(state.trips, logged));
   const mine = session ? reviews.filter((r) => r.userId === session.userId) : [];
   const me = useMe();
   const admin = useIsAdmin();
@@ -45,12 +50,12 @@ export function ProfileView() {
         </div>
         <dl className="pf-stats">
           <div>
-            <dt>Trips taken</dt>
-            <dd>{past.length}</dd>
+            <dt>Places been</dt>
+            <dd>{been.places}</dd>
           </div>
           <div>
             <dt>Countries</dt>
-            <dd>{countries.size}</dd>
+            <dd>{been.countries.size}</dd>
           </div>
           <div>
             <dt>Bucket list</dt>
@@ -69,6 +74,7 @@ export function ProfileView() {
           </button>
         ))}
       </nav>
+      {state.profileTab === "travels" ? <MyTravels /> : null}
       {state.profileTab === "history" ? <History past={past} /> : null}
       {state.profileTab === "bucket" ? <Bucket /> : null}
       {state.profileTab === "reviews" ? <MyReviews /> : null}

@@ -86,3 +86,10 @@ alter table public.profiles add constraint profiles_avatar_url_check
 -- profiles.on_leaderboard (default true; each student can turn it off). leaderboard() returns, to signed-in
 -- Yale accounts only, the top 15 by distinct places in ended trips: rank, name, college, class year and count.
 -- Which places anyone went is never returned.
+
+-- ---------- engagement_features ----------
+-- visits (Been there), bucket_items, polls + poll_votes: rows readable by the owner and accepted friends
+-- only; written only by the owner (Yale accounts), rate-limited. program_alumni: own rows only;
+-- program_alumni_for() returns a count to signed-in Yale students, and names/emails only of alumni who opted in.
+-- private.been(user) = visits ∪ ended trips. leaderboard() now counts both; friends_leaderboard() returns
+-- you + accepted friends with their places; college_leaderboard() returns totals per residential college.

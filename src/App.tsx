@@ -23,7 +23,8 @@ import "./abroad/abroad.css";
 import { reviews as reviewApi, useReviewStore } from "./reviews/store";
 import { useAccount } from "./account/account";
 import { parseRoute, routeUrl } from "./router";
-import { Confetti, GameBanner } from "./fun/Fun";
+import { BreakBanner, Confetti, GameBanner } from "./fun/Fun";
+import { useBucketSync } from "./engage/useBucketSync";
 import { Leaderboard } from "./leaderboard/Leaderboard";
 import { PROGRAM_BY_ID } from "./abroad/data";
 import type { State } from "./store";
@@ -83,6 +84,7 @@ function Shell() {
   const upcomingCount = state.trips.filter(isUpcoming).length;
   const inviteCount = useInvites().incoming.length;
   useTripSync();
+  useBucketSync();
   const panelOpen = abroadMap ? Boolean(state.abroadIso) : Boolean(selected || state.emptyGeo);
 
   useRouteSync(state, dispatch);
@@ -251,6 +253,12 @@ function Shell() {
         <ProfileMenu />
       </header>
       <GameBanner />
+      <BreakBanner
+        onPlan={(season) => {
+          dispatch({ type: "setSeason", season });
+          dispatch({ type: "setView", view: "map" });
+        }}
+      />
 
       {state.view === "map" ? (
         <div className="workspace">
@@ -280,6 +288,18 @@ function Shell() {
               </div>
             ) : (
               <div className="legend">
+                {state.mapMine ? (
+                  <>
+                    <div className="legend-title">My travel map</div>
+                    <div className="legend-total">
+                      <i className="legend-swatch mine" /> Places you've been
+                    </div>
+                    <button type="button" className="textlink legend-off" onClick={() => dispatch({ type: "toggleMapMine" })}>
+                      Back to ratings
+                    </button>
+                  </>
+                ) : (
+                  <>
                 <div className="legend-title">Overall rating</div>
                 <div className="legend-scale">
                   <span>1</span>
@@ -296,11 +316,16 @@ function Shell() {
                     <span><i className="li landmark" />Landmark</span>
                   </div>
                 ) : null}
+                <button type="button" className="textlink legend-off" onClick={() => dispatch({ type: "toggleMapMine" })}>
+                  Show my travel map
+                </button>
                 <div className="legend-total">
                   {total
                     ? `${total.toLocaleString("en-US")} ${total === 1 ? "student plan" : "student plans"} for ${seasonLabel(state.season)} ${seasonYear(state.season)}${state.filters.scope === "us" ? " in the U.S." : ""}`
                     : `No ${seasonLabel(state.season)} plans saved yet.`}
                 </div>
+                  </>
+                )}
               </div>
             )}
             <div className="map-actions">

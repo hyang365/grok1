@@ -13,6 +13,11 @@ import { ABROAD_CITIES, offeredIn, programsIn } from "./abroad/data";
 import { matchesQuery, passesAbroad } from "./abroad/filters";
 import { HARVARD_ID } from "./fun/harvard";
 import { placeLabel } from "./usStates";
+import { beenTo, useVisits } from "./engage/visits";
+import { travelStats } from "./engage/badges";
+
+/** "My travel map" colors, [light, dark]: countries and states you've been to. */
+const MINE = { country: [0x4fb37b, 0x3a9a66], us: [0xcdebd8, 0x24533a], state: [0x2f8f5b, 0x4fb37b] };
 
 type PointDatum = {
   latitude: number;
@@ -105,6 +110,9 @@ export function MapView() {
   const { passed, maxCountry } = useCatalog();
   const { version: reviewsVersion } = useReviewStore();
   const friends = useFriends();
+  const { places: logged } = useVisits();
+  const mine = state.mapMine ? travelStats(beenTo(state.trips, logged)) : null;
+  const mineKey = mine ? `${[...mine.countries].join(",")}|${[...mine.states].join(",")}` : "";
   const { version: plansVersion } = usePlans();
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<Api | null>(null);
@@ -189,20 +197,34 @@ export function MapView() {
       const isSelected = country?.id === state.selectedId;
       polygon.set("interactive", true);
       // Countries are shaded by their overall rating (the country plus its cities); unrated stays warm paper.
+      // "My travel map" shades the countries you've been to instead.
       const rating = country ? scoreOf(country.id, "overall") : null;
-      polygon.set("fill", am5.color(on && rating !== null ? ratingColor(rating, dark) : land));
+      const visited = Boolean(mine && ctx?.id && mine.countries.has(ctx.id));
+      polygon.set(
+        "fill",
+        am5.color(mine ? (visited ? (ctx?.id === "US" && mine.states.size ? MINE.us[dark ? 1 : 0] : MINE.country[dark ? 1 : 0]) : land) : on && rating !== null ? ratingColor(rating, dark) : land),
+      );
       polygon.set("stroke", am5.color(isSelected ? (dark ? 0xffffff : 0x141414) : line));
       polygon.set("strokeWidth", isSelected ? 1.8 : 0.7);
       polygon.set(
         "tooltipText",
-        on && country
+        mine
+          ? `${ctx?.name ?? ""}${visited ? "\nYou've been here" : ""}`
+          : on && country
           ? `${country.name}\n${rating !== null ? `Rated ${rating.toFixed(1)} overall` : "No ratings yet"} · ${count ? `${count.toLocaleString("en-US")} planning` : "no plans yet"}`
           : (ctx?.name ?? ""),
       );
     });
 
     const usFocus = state.filters.scope === "us" || selected?.iso === "US";
-    api.states.set("visible", usFocus);
+    const showStates = usFocus || Boolean(mine?.states.size);
+    api.states.set("visible", showStates);
+    api.states.mapPolygons.each((p) => {
+      const id = String((p.dataItem?.dataContext as { id?: string } | undefined)?.id ?? "").replace("US-", "");
+      const hit = Boolean(mine?.states.has(id));
+      p.set("fill", am5.color(MINE.state[dark ? 1 : 0]));
+      p.set("fillOpacity", hit ? 1 : 0);
+    });
     const spotCounts = PLACES.filter((place) => place.kind === "spot").map((place) => visitCount(place, state.season));
     const maxSpot = Math.max(1, ...spotCounts);
     const spots: PointDatum[] = [];
@@ -504,7 +526,7 @@ export function MapView() {
 
   useEffect(() => {
     paintRef.current();
-  }, [state.theme, state.season, state.filters, state.mapFriends, state.selectedId, state.mapMode, state.abroadIso, state.abroadTerm, state.abroadFilters, passed, friends, maxCountry, plansVersion, reviewsVersion]);
+  }, [state.theme, state.season, state.filters, state.mapFriends, state.selectedId, state.mapMode, state.abroadIso, state.abroadTerm, state.abroadFilters, passed, friends, maxCountry, plansVersion, reviewsVersion, mineKey]);
 
   useEffect(() => {
     zoomRef.current();
