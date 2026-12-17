@@ -38,6 +38,7 @@ function reviewCount(id: string): number {
 import { seasonYear, useOverlap, usePlans } from "./live/plans";
 import { BucketButton } from "./profile/ProfileMenu";
 import { FIXED_SCORES, HARVARD_ID } from "./fun/harvard";
+import { placeWhere } from "./usStates";
 import { isPast, isUpcoming } from "./profile/trips";
 
 export function Rating({ value }: { value: number | null }) {
@@ -364,7 +365,7 @@ function TravelRail({ open, onPick }: { open: boolean; onPick: () => void }) {
               <span className="row-name">{place.name}</span>
               <Rating value={scoreOf(place.id, "overall")} />
               <span className="row-meta">
-                {count ? `${count.toLocaleString("en-US")} planning` : "No plans yet"} · {parent ? parent.name : place.region}
+                {count ? `${count.toLocaleString("en-US")} planning` : "No plans yet"} · {placeWhere(place, parent?.name)}
               </span>
               {scoreOf(place.id, "overall") !== null ? (
                 <span className="row-scores">
@@ -416,7 +417,7 @@ export function PlacePanel({ place }: { place: Place }) {
               </button>
             ) : null}
             <p className="kicker">
-              {`${place.kind === "country" ? "Country" : place.cat === "park" ? "National park / nature" : place.cat === "landmark" ? "Landmark / destination" : "City"} · ${place.region}`}
+              {`${place.kind === "country" ? "Country" : place.cat === "park" ? "National park / nature" : place.cat === "landmark" ? "Landmark / destination" : "City"} · ${place.kind === "country" ? continentsOf(place).join(" and ") : placeWhere(place, parent?.name)}`}
               {!passed.has(place.id) ? " · Hidden by filters" : ""}
             </p>
             <h2 id="place-title">{place.name}</h2>
@@ -435,7 +436,6 @@ export function PlacePanel({ place }: { place: Place }) {
         )}
         <PlanCard place={place} />
         <BucketButton kind="place" targetId={place.id} label={place.name} />
-        <p className="fine">{continentsOf(place).join(" and ")}</p>
         <ul className="tags">
           {place.atlas ? <li className="tag atlas-tag">Micro</li> : null}
           {place.tags.map((tag) => (
@@ -649,13 +649,6 @@ export function EmptyPanel({ geo }: { geo: { iso: string; name: string } }) {
   );
 }
 
-function yalieBand(count: number): "great" | "good" | "ok" | "low" {
-  if (count >= 100) return "great";
-  if (count >= 40) return "good";
-  if (count >= 15) return "ok";
-  return "low";
-}
-
 function SortHeader({ label, sort }: { label: string; sort: SortKey }) {
   const { state, dispatch } = useTripTable();
   const active = state.sort === sort;
@@ -738,13 +731,15 @@ export function CatalogView() {
             <div>
               <strong>{place.name}</strong>
               <span className="fine">
-                {`${continentsOf(place).join(" · ")} · ${place.kind === "country" ? (childCount ? `${childCount} inside` : "Country") : "Spot"}`}
+                {place.kind === "country"
+                  ? `Country · ${continentsOf(place).join(" and ")}${childCount ? ` · ${childCount} places` : ""}`
+                  : `${place.cat === "park" ? "Park" : place.cat === "landmark" ? "Landmark" : "City"} · ${placeWhere(place, lookupPlace(place.parentId ?? "")?.name)}`}
               </span>
             </div>
           </div>
         </td>
         <td className="num">
-          <span className={`rate ${yalieBand(count)}`}>{count.toLocaleString("en-US")}</span>
+          <span className={`plans-count${count ? "" : " zero"}`}>{count.toLocaleString("en-US")}</span>
         </td>
         <td className="num">
           <Rating value={scoreOf(place.id, "overall")} />
@@ -758,7 +753,11 @@ export function CatalogView() {
         <td className="num">
           <Rating value={scoreOf(place.id, "beauty")} />
         </td>
-        <td>{place.id === HARVARD_ID ? "Spiritually banned" : guidance.level === "blocked" ? "Travel ban" : guidance.level === "regional" ? "Partial ban" : "Safe to travel"}</td>
+        <td>
+          <span className={`rule-chip ${place.id === HARVARD_ID || guidance.level === "blocked" ? "ban" : guidance.level === "regional" ? "partial" : "ok"}`}>
+            {place.id === HARVARD_ID ? "Spiritually banned" : guidance.level === "blocked" ? "Travel ban" : guidance.level === "regional" ? "Partial ban" : "Safe to travel"}
+          </span>
+        </td>
         <td>
           <button
             className="plus"
@@ -913,8 +912,7 @@ export function FriendsView() {
                 <button type="button" className={active?.netid === person.netid ? "active" : ""} onClick={() => dispatch({ type: "focusFriend", netid: person.netid })}>
                   <strong>{person.name}</strong>
                   <span>
-                    {person.college}
-                    {person.year ? ` '${person.year.slice(-2)}` : ""} · {person.trips.length} {person.trips.length === 1 ? "trip" : "trips"}
+                    {[person.college, person.year ? `'${person.year.slice(-2)}` : "", `${person.trips.length} ${person.trips.length === 1 ? "trip" : "trips"}`].filter(Boolean).join(" · ")}
                   </span>
                 </button>
               </li>
@@ -947,10 +945,9 @@ export function FriendsView() {
             <header>
               <div>
                 <h2>{active.name}</h2>
-                <p>
-                  {active.college}
-                  {active.year ? ` · Class of ${active.year}` : ""}
-                </p>
+                {active.college || active.year ? (
+                  <p>{[active.college, active.year ? `Class of ${active.year}` : ""].filter(Boolean).join(" · ")}</p>
+                ) : null}
               </div>
               <button
                 className="textlink danger"
@@ -1073,7 +1070,7 @@ export function ItineraryView() {
                       <h3>{place.name}</h3>
                       <p>{formatRange(trip.start, trip.end)}</p>
                     </div>
-                    <Rating value={scoreOf(place.id, "overall")} />
+                    {scoreOf(place.id, "overall") !== null ? <Rating value={scoreOf(place.id, "overall")} /> : null}
                   </div>
                   <p className="fine">{names.length ? `With ${names.join(", ")}` : "Just you so far"}</p>
                   <p className={leave ? "trip-card-leave" : "fine"}>{leave ?? "No flights added yet"}</p>

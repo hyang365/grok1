@@ -39,7 +39,7 @@ export function displayName(p: Pick<Profile, "full_name" | "email"> | null | und
 }
 
 function toPerson(p: Profile, trips: PersonTrip[]): Person {
-  return { netid: p.id, name: displayName(p), college: p.college || "Yale", year: p.class_year || "", trips };
+  return { netid: p.id, name: displayName(p), college: p.college || "", year: p.class_year || "", trips };
 }
 
 async function load() {

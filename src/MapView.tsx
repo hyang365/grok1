@@ -12,6 +12,7 @@ import { summaryAvg, useReviewStore } from "./reviews/store";
 import { ABROAD_CITIES, offeredIn, programsIn } from "./abroad/data";
 import { matchesQuery, passesAbroad } from "./abroad/filters";
 import { HARVARD_ID } from "./fun/harvard";
+import { placeLabel } from "./usStates";
 
 type PointDatum = {
   latitude: number;
@@ -239,11 +240,11 @@ export function MapView() {
         latitude: place.lat,
         longitude: place.lng,
         placeId: place.id,
-        tooltip: `${place.name}\n${count ? `${count.toLocaleString("en-US")} planning` : "No plans yet"}`,
+        tooltip: `${placeLabel(place)}\n${count ? `${count.toLocaleString("en-US")} planning` : "No plans yet"}`,
         radius: iconed ? (place.id === state.selectedId ? 10 : 7.5) + scale * 5 : 3.5 + scale * 4,
         fill: iconed && place.cat ? ICON_FILL[place.cat] : 0x163e78,
         icon: iconed ? place.cat : undefined,
-        label: usFocus && place.iso === "US" && (US_LABELS.has(place.id) || place.id === state.selectedId) ? place.name : undefined,
+        label: usFocus && place.iso === "US" && (US_LABELS.has(place.id) || place.id === state.selectedId) ? placeLabel(place) : undefined,
       });
     }
     for (const place of PLACES) {
@@ -253,7 +254,7 @@ export function MapView() {
         latitude: place.lat,
         longitude: place.lng,
         placeId: place.id,
-        tooltip: `${place.name}\n${count ? `${count.toLocaleString("en-US")} planning` : "No plans yet"} · ${seasonName}`,
+        tooltip: `${placeLabel(place)}\n${count ? `${count.toLocaleString("en-US")} planning` : "No plans yet"} · ${seasonName}`,
         radius: place.id === state.selectedId ? 12 : 8,
         fill: 0x0b3d91,
       });
@@ -273,7 +274,7 @@ export function MapView() {
           latitude: place.lat + index * 0.04,
           longitude: place.lng + 0.05,
           placeId: place.id,
-          tooltip: `${person.name}\n${place.name} · ${formatRange(trip.start, trip.end)}`,
+          tooltip: `${person.name}\n${placeLabel(place)} · ${formatRange(trip.start, trip.end)}`,
           radius: 8,
           fill: color,
         });

@@ -33,12 +33,15 @@ const NAV: [ViewName, string][] = [
   ["catalog", "Catalog"],
   ["friends", "Friends"],
   ["itinerary", "Itinerary"],
+  ["flights", "Flights"],
   ["leaderboard", "Leaderboard"],
 ];
 
+/** Shorter names on phones, so every tab fits on one row. */
+const NAV_SHORT: Partial<Record<ViewName, string>> = { itinerary: "Trips", leaderboard: "Top 15" };
+
 const TRIP_TABS: [ViewName, string][] = [
   ["itinerary", "Trips"],
-  ["flights", "Flights"],
   ["transit", "Buses & trains"],
 ];
 
@@ -54,7 +57,6 @@ function TripsShell() {
         ))}
       </div>
       {state.view === "itinerary" ? <ItineraryView /> : null}
-      {state.view === "flights" ? <FlightsView /> : null}
       {state.view === "transit" ? <TransitView /> : null}
     </div>
   );
@@ -77,7 +79,7 @@ function Shell() {
   const selected = state.selectedId ? (lookupPlace(state.selectedId) ?? null) : null;
   const abroadMap = state.mapMode === "abroad";
   const placesView = state.view === "map" || state.view === "catalog";
-  const tripsView = state.view === "itinerary" || state.view === "flights" || state.view === "transit";
+  const tripsView = state.view === "itinerary" || state.view === "transit";
   const upcomingCount = state.trips.filter(isUpcoming).length;
   const inviteCount = useInvites().incoming.length;
   useTripSync();
@@ -200,7 +202,7 @@ function Shell() {
         ) : null}
         {placesView && !(abroadMap && state.view === "map") ? (
           <button type="button" className="nav-btn budget-btn" onClick={() => setBudgetOpen(true)} title="Find trips that fit your budget">
-            $ Trip finder
+            $<span className="nav-long"> Trip finder</span>
           </button>
         ) : null}
         <nav className="nav">
@@ -213,7 +215,14 @@ function Shell() {
                 if (view === "catalog" && (state.view === "catalog" || state.view === "abroad")) return;
                 dispatch({ type: "setView", view });
               }}>
-                {label}
+                {NAV_SHORT[view] ? (
+                  <>
+                    <span className="nav-long">{label}</span>
+                    <span className="nav-short">{NAV_SHORT[view]}</span>
+                  </>
+                ) : (
+                  label
+                )}
                 {view === "itinerary" && (upcomingCount || inviteCount) ? <span className={inviteCount ? "badge badge-alert" : "badge"}>{inviteCount || upcomingCount}</span> : null}
               </button>
             );
@@ -331,6 +340,11 @@ function Shell() {
       {state.view === "friends" ? <FriendsView /> : null}
       {state.view === "leaderboard" ? <Leaderboard /> : null}
       {tripsView ? <TripsShell /> : null}
+      {state.view === "flights" ? (
+        <div className="trips-shell">
+          <FlightsView />
+        </div>
+      ) : null}
       {budgetOpen ? <BudgetFinder onClose={() => setBudgetOpen(false)} /> : null}
       <Confetti burst={boola} />
       <AuthBanner />

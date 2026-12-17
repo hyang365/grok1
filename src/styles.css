@@ -785,3 +785,32 @@ details.inside-wrap .inside { margin-bottom: 8px; }
   .map-stage.panel-open .fb-menu, .map-stage.panel-open .fb-trips { top: auto; bottom: calc(100% + 6px); }
 }
 .friends-box .textlink { height: auto; border: 0; background: none; padding: 0; color: var(--color-primary); }
+
+/* ---------- Readability: labels vs. captions ---------- */
+/* Stat cards: the number, then what it counts, then a lighter note on where it comes from. */
+.stats div { gap: 1px; }
+.stats span { color: var(--color-text-secondary); font-size: 12px; font-weight: 600; line-height: 1.3; }
+.stats small { color: var(--color-text-tertiary); font-size: 11px; line-height: 1.3; margin-top: 3px; opacity: 0.85; }
+/* Captions everywhere: smaller and lighter than the text they explain. */
+.fine { line-height: 1.4; }
+.rail-head .lede { font-size: 12px; color: var(--color-text-tertiary); line-height: 1.4; }
+/* Catalog: plan counts are counts, not grades, so no red/green. */
+.plans-count { display: inline-block; min-width: 34px; padding: 3px 8px; border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--color-primary-subdued); color: var(--color-primary); }
+.plans-count.zero { background: transparent; color: var(--color-text-tertiary); font-weight: 500; }
+/* Catalog: Yale travel rules as one-line chips. */
+.rule-chip { display: inline-block; white-space: nowrap; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.rule-chip.ok { background: #e3f5e9; color: #1b6e35; }
+.rule-chip.partial { background: #fff3d6; color: #8d5b00; }
+.rule-chip.ban { background: #fde8e6; color: #b3261e; }
+:root[data-theme="dark"] .rule-chip.ok { background: #143322; color: #9fe3b6; }
+:root[data-theme="dark"] .rule-chip.partial { background: #3a2e12; color: #ffd78a; }
+:root[data-theme="dark"] .rule-chip.ban { background: #3a1714; color: #ffb4ab; }
+/* Phones: six tabs on one row; scroll sideways if a screen is very narrow. */
+@media (max-width: 760px) {
+  .topbar .nav { overflow-x: auto; scrollbar-width: none; }
+  .topbar .nav::-webkit-scrollbar { display: none; }
+  .topbar .nav-btn { white-space: nowrap; flex: none; }
+}
+@media (max-width: 420px) {
+  .topbar .budget-btn { padding: 0 6px; }
+}
