@@ -81,3 +81,8 @@ alter table public.profiles add constraint profiles_avatar_url_check
 -- public.review_votes(review_id, user_id, vote ±1): no direct access for anon/authenticated.
 -- review_votes_for(ids) returns public up/down totals plus the caller's own vote; vote_review(id, -1|0|1)
 -- (Yale accounts, not your own review, 120 votes/hour) broadcasts new totals on the "review-votes" channel.
+
+-- ---------- leaderboard ----------
+-- profiles.on_leaderboard (default true; each student can turn it off). leaderboard() returns, to signed-in
+-- Yale accounts only, the top 15 by distinct places in ended trips: rank, name, college, class year and count.
+-- Which places anyone went is never returned.

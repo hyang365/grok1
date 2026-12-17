@@ -24,6 +24,7 @@ import { reviews as reviewApi, useReviewStore } from "./reviews/store";
 import { useAccount } from "./account/account";
 import { parseRoute, routeUrl } from "./router";
 import { Confetti, GameBanner } from "./fun/Fun";
+import { Leaderboard } from "./leaderboard/Leaderboard";
 import { PROGRAM_BY_ID } from "./abroad/data";
 import type { State } from "./store";
 
@@ -32,6 +33,7 @@ const NAV: [ViewName, string][] = [
   ["catalog", "Catalog"],
   ["friends", "Friends"],
   ["itinerary", "Itinerary"],
+  ["leaderboard", "Leaderboard"],
 ];
 
 const TRIP_TABS: [ViewName, string][] = [
@@ -327,6 +329,7 @@ function Shell() {
       {state.view === "abroad" ? <AbroadView toggle={<CatalogToggle />} /> : null}
       {state.view === "profile" ? <ProfileView /> : null}
       {state.view === "friends" ? <FriendsView /> : null}
+      {state.view === "leaderboard" ? <Leaderboard /> : null}
       {tripsView ? <TripsShell /> : null}
       {budgetOpen ? <BudgetFinder onClose={() => setBudgetOpen(false)} /> : null}
       <Confetti burst={boola} />
@@ -377,6 +380,9 @@ function pageTitle(state: State): string {
     }
     case "friends":
       page = "Friends";
+      break;
+    case "leaderboard":
+      page = "Leaderboard";
       break;
     case "itinerary": {
       const trip = state.openTripId ? state.trips.find((t) => t.id === state.openTripId) : undefined;

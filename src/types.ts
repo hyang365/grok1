@@ -77,7 +77,7 @@ export type AbroadFilters = {
   value: number;
   minGrants: number;
 };
-export type ViewName = "map" | "catalog" | "friends" | "itinerary" | "flights" | "abroad" | "transit" | "profile";
+export type ViewName = "map" | "catalog" | "friends" | "itinerary" | "flights" | "abroad" | "transit" | "profile" | "leaderboard";
 
 export type Filters = {
   overall: number;

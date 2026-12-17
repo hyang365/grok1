@@ -24,6 +24,7 @@ const SEGMENTS: Record<string, ViewName> = {
   flights: "flights",
   transit: "transit",
   profile: "profile",
+  leaderboard: "leaderboard",
 };
 
 /** The folder the app is served from: "/" on triptable.io, "/grok1/" on GitHub Pages. */

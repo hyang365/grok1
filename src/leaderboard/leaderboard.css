@@ -1,0 +1,22 @@
+.lb-page { flex: 1; min-height: 0; overflow: auto; padding: 28px 20px 40px; }
+.lb-head, .lb-list, .lb-empty, .lb-foot { max-width: 640px; margin-left: auto; margin-right: auto; }
+.lb-head h1 { margin: 0 0 4px; font-size: 26px; }
+.lb-head .lede { margin: 0 0 18px; color: var(--color-text-secondary); }
+.lb-list { list-style: none; padding: 0; margin-top: 0; margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; }
+.lb-row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.lb-row.me { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary) inset; }
+.lb-rank { font-size: 18px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.lb-who { display: flex; flex-direction: column; min-width: 0; }
+.lb-who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-who small { color: var(--color-text-secondary); font-size: 12px; }
+.lb-you { font-size: 11px; font-weight: 700; color: var(--color-primary); }
+.lb-count { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.lb-count b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.lb-count small { font-size: 11px; color: var(--color-text-secondary); }
+.lb-gap { text-align: center; color: var(--color-text-tertiary); line-height: 1; }
+.lb-skeleton { background: var(--color-surface-contrast); border-color: transparent; }
+.lb-empty { padding: 28px 18px; border: 1px dashed var(--color-border-control); border-radius: 12px; text-align: center; color: var(--color-text-secondary); }
+.lb-empty p { margin: 0 0 12px; }
+.lb-foot { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+.lb-foot .fine { margin: 0; }
+.lb-foot .textlink { padding: 0; height: auto; }
